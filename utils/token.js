@@ -4,7 +4,7 @@ const { COOKIE_NAME } = require('../config/constants');
 
 const cookieOptions = {
   httpOnly: true,
-  sameSite: 'strict',
+  sameSite: isProduction ? 'none' : 'strict',
   secure: isProduction,
 };
 

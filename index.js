@@ -1,12 +1,28 @@
 const express = require('express');
 const cookieParser = require('cookie-parser');
-const { port } = require('./config/env');
+const { port, clientOrigins } = require('./config/env');
 const connectDB = require('./config/db');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
 
 app.disable('x-powered-by');
+const allowedOrigins = new Set(clientOrigins);
+app.use((req, res, next) => {
+  const origin = req.get('Origin');
+  if (origin && allowedOrigins.has(origin)) {
+    res.header('Access-Control-Allow-Origin', origin);
+    res.header('Access-Control-Allow-Credentials', 'true');
+    res.header('Vary', 'Origin');
+
+    if (req.method === 'OPTIONS') {
+      res.header('Access-Control-Allow-Methods', 'GET,POST,PATCH,DELETE,OPTIONS');
+      res.header('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+      return res.sendStatus(204);
+    }
+  }
+  next();
+});
 app.use(express.json({ limit: '100kb' }));
 app.use(cookieParser());
 
